@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kerstcadeau kiezer</title>
+<meta name="description" content="Kies per persoon kerstcadeaus binnen een vast budget, houd bij wat je online bestelt en wat je in de winkel haalt, en maak er een PDF van.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#1a1a1a,#f1f0ee);--mute:light-dark(#6b6b6b,#a5a4a0);--soft:light-dark(#f4f3f1,#1c1d20);--tile:#ffffff;--line:light-dark(#e6e4e0,#2c2d31);--acc:light-dark(#e2442a,#ff6a4d);--ok:light-dark(#1d7f49,#58c98a);--warn:light-dark(#a35d00,#f0b24a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
+a{color:inherit}button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding-top:clamp(20px,4vw,40px);border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(32px,5vw,48px)}
+.sub{color:var(--mute);margin:8px 0 0;font-size:14px;max-width:70ch}
+.sum{display:flex;flex-wrap:wrap;gap:4px 20px;margin:14px 0 18px;font-size:14px;color:var(--mute)}
+.sum b{color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:24px}
+.tabs a{padding:10px 0 12px;text-decoration:none;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;min-height:44px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+.tablink{all:unset;margin-left:auto;padding:10px 0 12px;font-weight:500;color:var(--mute);cursor:pointer;min-height:22px}.tablink:hover{color:var(--ink)}
+</style>
+<header>
+<div class="wrap">
+<h1>Kerstcadeau kiezer</h1>
+<p class="sub" id="subline"></p>
+<div class="sum" id="sum"></div>
+<nav class="tabs"><a href="#kiezen" id="t-kiezen">Kiezen</a><a href="#bestellen" id="t-bestellen">Besteloverzicht</a><button class="tablink" id="settings-open" type="button">Instellingen</button></nav>
+</div>
+</header>
+
+<style>
+main.wrap{padding-top:clamp(18px,3vw,32px);padding-bottom:72px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.pp{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;min-height:56px;cursor:pointer;text-align:left;font-weight:600}
+.pp[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pp small{display:block;font-size:12px;font-weight:500;opacity:.75;margin-top:1px}
+.mini{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+.pp[aria-pressed=true] .mini{background:color-mix(in srgb,var(--bg) 25%,transparent)}
+.mini i{display:block;height:100%;background:var(--ok)}
+.mini i.over{background:var(--acc)}
+@media(max-width:640px){.people{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:clamp(16px,4vw,40px);margin-inline:calc(-1*clamp(16px,4vw,40px));padding-inline:clamp(16px,4vw,40px);padding-bottom:4px;scrollbar-width:none}.people::-webkit-scrollbar{display:none}.pp{flex:0 0 128px;scroll-snap-align:start}}
+.panel{margin:22px 0 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:end}
+.panel h2{font-size:clamp(26px,4vw,36px)}
+.big{font-family:Newsreader,Georgia,serif;font-weight:600;font-size:clamp(24px,3.5vw,32px);text-align:right;line-height:1.1}
+.big small{font:500 14px Inter,sans-serif;color:var(--mute)}
+.bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden;position:relative;margin-top:6px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width .25s}
+.bar i.over{background:var(--acc)}
+.hint{grid-column:1/-1;font-size:14px;color:var(--mute);min-height:1.5em}
+@media(max-width:520px){.hint{min-height:3em}}
+.tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tools .btn:disabled{opacity:.4;cursor:default}
+#lock[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pick:disabled{cursor:default;opacity:1}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 16px;min-height:42px;cursor:pointer;font-weight:500;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:default}
+@media(max-width:480px){.tools{display:grid;grid-template-columns:1fr 1fr}.tools .btn{white-space:normal;text-align:center}}
+</style>
+<main class="wrap">
+<section id="v-kiezen">
+<div class="people" id="people"></div>
+<div class="panel">
+<div id="budget-h"></div><div class="big" id="budget-n"></div>
+<div class="bar"><i id="budget-bar"></i></div>
+<div class="hint" id="budget-hint"></div>
+<div class="tools">
+<button class="btn" id="auto">Vul automatisch tot budget</button>
+<button class="btn" id="clear">Keuze wissen</button>
+<button class="btn" id="lock" aria-pressed="false">Vergrendel keuze</button>
+<button class="btn" data-pdf>Download PDF</button>
+</div>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px 18px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}}
+.it{display:flex;flex-direction:column;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.it .body{display:flex;flex-direction:column;gap:8px;flex:1}
+.it.dim .ph img,.it.dim .nm{opacity:.5}
+.ph{aspect-ratio:1;border-radius:12px;background:var(--tile);display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);position:relative}
+.it.sel .ph{box-shadow:inset 0 0 0 2px var(--ink);border-color:var(--ink)}
+.it:hover .ph{border-color:var(--mute)}
+.ph img{width:100%;height:100%;object-fit:contain;padding:10%}
+.ph .ltr{font-family:Newsreader,Georgia,serif;font-weight:600;font-size:40px;color:#9a9893}
+.flag{position:absolute;left:8px;bottom:8px;background:#fff;color:#c23a22;border:1px solid #e6e4e0;border-radius:999px;padding:3px 10px;font:600 12px/1.4 Inter,system-ui,sans-serif;white-space:nowrap}
+.flag[hidden]{display:none}
+.flag.out{color:var(--acc)}
+.nm{font-weight:500;line-height:1.35;height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;height:32px;white-space:nowrap;overflow:hidden}
+.nofit{font-size:12px;color:var(--acc);font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.pr{all:unset;cursor:text;font-weight:600;font-size:16px;border-bottom:1px dashed transparent}
+.pr:hover,.pr:focus-visible{border-bottom-color:var(--mute)}
+.pr-in{width:90px;height:32px;border:1px solid var(--ink);border-radius:8px;padding:0 8px;font-weight:600;font-size:16px;background:var(--bg)}
+.est{font-size:12px;color:var(--mute)}
+.pr.empty{color:var(--acc);font-size:14px;border-bottom-color:currentColor}
+.nolink{font-size:13px;color:var(--mute)}
+.meta{font-size:13px;color:var(--mute);display:flex;gap:8px;white-space:nowrap;overflow:hidden;min-height:28px}
+.meta>span:not(.mks){overflow:hidden;text-overflow:ellipsis}
+.meta>span:first-child{flex:none}
+@media(max-width:520px){.it .kt{display:none}.mk{width:24px}}
+.st-ok{color:var(--ok)}.st-out{color:var(--acc)}.st-low{color:var(--warn)}
+.note{color:var(--acc);font-size:13px}
+.it .note{height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .links{min-height:3.2em}
+.pick{margin-top:auto;width:100%;border-radius:999px;min-height:44px;font-weight:600;cursor:pointer;border:1px solid var(--ink);background:var(--bg);color:var(--ink)}
+.pick[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.links{display:flex;flex-direction:column;align-items:flex-start;gap:0;font-size:13px}
+.mks{display:inline-flex;gap:2px;margin-left:auto}.mk{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:6px;color:var(--mute)}.mk:hover{background:var(--soft);color:var(--ink)}
+.meta{align-items:center}
+.links a,.links button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);padding:3px 0}
+.links a:hover,.links button:hover{text-decoration-color:var(--ink)}
+.links .alt{color:var(--ok);font-weight:500}
+.empty{padding:40px 24px;text-align:center;color:var(--mute);background:var(--soft);border-radius:16px;grid-column:1/-1}
+</style>
+<div class="empty setup" id="setup" hidden><h2>Wie doen er mee?</h2><p>Stel eerst het budget in en voeg de mensen toe voor wie je cadeaus zoekt.</p><button class="btn pri" type="button" data-settings>Instellingen openen</button></div>
+<div class="grid" id="list"></div>
+
+<style>
+.add{margin-top:44px;padding-top:28px;border-top:1px solid var(--line)}
+.add h3{font-size:26px;margin-bottom:6px}
+.add p{margin:0 0 16px;color:var(--mute);font-size:14px}
+.f{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 130px;gap:12px}
+.f label{display:grid;gap:6px;font-size:13px;color:var(--mute);font-weight:500}
+.f input,.f select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;min-height:46px;color:var(--ink)}
+.f input:focus,.f select:focus{border-color:var(--ink);outline:none}
+.f .wide{grid-column:1/-1}
+.check{margin:14px 0;font-size:14px;min-height:22px}
+.how{border:0;padding:0;margin:0 0 2px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}
+.how legend{font-size:13px;color:var(--mute);font-weight:500;padding:0;margin-bottom:8px;width:100%}
+.how label{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink)}
+.how input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+.st-f[hidden]{display:none}
+@media(max-width:640px){.f{grid-template-columns:minmax(0,1fr) 120px}.f .nmf{grid-column:1/-1}}
+</style>
+<form class="add" id="addf">
+<h3>Zelf iets toevoegen</h3>
+<p>Plak een productlink: de winkel wordt herkend, de naam zoveel mogelijk ingevuld en je ziet meteen of het binnen het budget past. Haal je het zelf in de winkel, kies dan “Zelf in de winkel halen”: het komt dan op de ophaallijst.</p>
+<div class="f">
+<fieldset class="how wide"><legend>Hoe kom je eraan?</legend><label><input type="radio" name="how" value="on" checked> Online bestellen</label><label><input type="radio" name="how" value="ph"> Zelf in de winkel halen</label></fieldset>
+<label class="wide st-f" hidden>Winkel<input id="a-store" placeholder="Bijv. Action, Kruidvat, HEMA" autocomplete="off"></label>
+<label class="wide"><span id="a-url-l">Link naar het product</span><input id="a-url" type="url" inputmode="url" placeholder="https://www.bol.com/nl/nl/p/…" autocomplete="off"></label>
+<label class="nmf">Naam<input id="a-name" placeholder="Wordt ingevuld uit de link als het kan"></label>
+<label>Voor<select id="a-who"></select></label>
+<label>Prijs (€)<input id="a-price" inputmode="decimal" placeholder="0,00"></label>
+</div>
+<div class="check" id="a-check" aria-live="polite"></div>
+<button class="btn pri" type="submit">Toevoegen</button>
+</form>
+</section>
+
+<style>
+.tot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:28px}
+.tot .figs{display:flex;flex-wrap:wrap;gap:6px 28px;color:var(--mute);font-size:14px}
+.tot b{display:block;font-family:Newsreader,Georgia,serif;font-weight:600;font-size:30px;color:var(--ink);line-height:1.15}
+.tot .acts2{display:flex;gap:8px;flex-wrap:wrap}
+.shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));gap:28px 32px;align-items:start}
+.shop-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.shop-h h3{font-size:24px}
+.sec{font-size:30px;margin:8px 0 14px}
+.sec:not(:first-child){margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.sec-p{margin:-6px 0 18px;color:var(--mute);font-size:14px}
+.shop-h span{font-weight:600}
+.row{display:grid;grid-template-columns:auto 56px minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row .ph{width:56px;border-radius:8px}
+.row .ph img{padding:6px}
+.row .ph .ltr{font-size:20px}
+.row.done .nm{text-decoration:line-through;opacity:.55}
+.row{cursor:pointer}
+.row .who{font-size:13px;color:var(--mute);margin-top:2px}
+.row .end{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.row .btn{min-height:38px;padding:6px 14px}
+.chk{width:22px;height:22px;accent-color:var(--ink);cursor:pointer;margin:0}
+@media(max-width:520px){.row{grid-template-columns:auto 48px minmax(0,1fr)}.row .ph{width:48px}.row .end{grid-column:2/-1;flex-direction:row;justify-content:space-between;align-items:center}}
+.foot{color:var(--mute);margin-top:36px;font-size:13px}
+</style>
+<section id="v-bestellen" hidden>
+<div class="tot" id="tot"></div>
+<div class="shops" id="shops"></div>
+</section>
+<p class="foot" id="sync"></p>
+<p class="foot" id="pdfmsg" aria-live="polite"></p>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:end center;z-index:20;padding:16px}
+@media(min-width:600px){.ov{place-items:center}}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.sheet h3{font-size:24px;margin-bottom:4px}
+.sheet p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.plist{display:grid;gap:2px;margin-bottom:16px}
+.plist label{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.plist label span{flex:1}
+.plist small{color:var(--mute)}
+.opt{display:flex;align-items:center;gap:12px;margin:-6px 0 18px;padding:10px 4px;cursor:pointer;font-size:15px}
+.sheet .row2{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.sheet .row2.left{justify-content:flex-start;margin-bottom:6px}
+.seth{font:600 15px Inter,system-ui,sans-serif;margin:18px 0 6px}
+.setf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;margin-bottom:4px}@media(max-width:420px){.setf{grid-template-columns:minmax(0,1fr)!important}}
+.addp{display:flex;gap:8px;margin-bottom:6px}.addp input{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+.prow2{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.prow2 input{flex:1;border:1px solid transparent;background:none;border-radius:8px;padding:8px;font-size:16px}.prow2 input:focus{border-color:var(--ink);outline:none}.prow2 small{color:var(--mute);white-space:nowrap}.prow2 button{all:unset;cursor:pointer;color:var(--mute);padding:8px;border-radius:8px}.prow2 button:hover{color:var(--acc);background:var(--soft)}
+</style>
+<div class="ov" id="pdfov" hidden>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pdft">
+<h3 id="pdft">Wie mag je zien in de PDF?</h3>
+<p>Vink iemand uit om zijn of haar cadeaus te verbergen. Ze tellen wel mee in de aantallen, maar in de PDF staat niet wat het is, waar het vandaan komt of wat het kost.</p>
+<div class="plist" id="plist"></div>
+<label class="opt"><input type="checkbox" class="chk" id="pdfrest"><span>Niet-gekozen items als lijst achteraan</span></label>
+<div class="row2"><button class="btn" id="pdfcancel">Annuleren</button><button class="btn pri" id="pdfgo">PDF maken</button></div>
+</div>
+</div>
+
+<div class="ov" id="setov" hidden>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sett">
+<h3 id="sett">Instellingen</h3>
+<p>Stel het budget per persoon in en wie er meedoen. Alles wordt alleen in deze browser bewaard.</p>
+<div class="f setf">
+<label>Budget per persoon (€)<input id="s-budget" inputmode="decimal" placeholder="70"></label>
+<label>Maximaal totaalbedrag (€, mag leeg)<input id="s-total" inputmode="decimal" placeholder="Geen maximum"></label>
+</div>
+<h4 class="seth">Wie doen er mee?</h4>
+<div class="plist" id="s-people"></div>
+<form class="addp" id="s-addp"><input id="s-name" placeholder="Naam" autocomplete="off" aria-label="Naam van de persoon"><button class="btn" type="submit">Toevoegen</button></form>
+<h4 class="seth">Back-up</h4>
+<p>Zet je keuzes over naar een andere browser of computer.</p>
+<div class="row2 left"><button class="btn" id="s-export" type="button">Back-up downloaden</button><label class="btn" for="s-import">Back-up terugzetten</label><input type="file" id="s-import" accept="application/json,.json" hidden></div>
+<p class="foot" id="s-msg" aria-live="polite"></p>
+<div class="row2"><button class="btn pri" id="setclose" type="button">Klaar</button></div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script id="pdfbuilder">
+function buildPdf(jsPDF,M,imgs){
+  const doc=new jsPDF({unit:"mm",format:"a4"}),W=210,H=297,L=18,R=W-18,CW=R-L,BOT=278;
+  const INK=[26,26,26],MUTE=[112,112,112],LINE=[226,224,220],SOFT=[246,245,243],ACC=[226,68,42],OK=[31,122,77];
+  const t=s=>String(s??"").replace(/≈/g,"ca. ").replace(/[↗→]/g,"").replace(/[^\x20-\x7E -ÿ€‘’“”–—•×]/g,"").trim();
+  const eur=n=>n==null?"prijs ?":"€ "+n.toFixed(2).replace(".",",");
+  const one=(s,w)=>{const a=doc.splitTextToSize(t(s),w);return a.length>1?a[0].replace(/\s*\S*$/,"")+"…":a[0]||""};
+  const two=(s,w)=>{const a=doc.splitTextToSize(t(s),w);if(a.length<=2)return a;return[a[0],a[1].replace(/\s*\S*$/,"")+"…"]};
+  let y=0,cbn=0;
+  const font=(sz,st,c)=>{doc.setFont("helvetica",st||"normal");doc.setFontSize(sz);doc.setTextColor(...(c||INK))};
+  const newPage=()=>{doc.addPage();y=22};
+  const need=h=>{if(y+h>BOT)newPage()};
+  const link=(txt,x,yy,url,c)=>{font(8.5,"bold",c||ACC);doc.textWithLink(txt,x,yy,{url});const w=doc.getTextWidth(txt);doc.setDrawColor(...(c||ACC));doc.setLineWidth(.2);doc.line(x,yy+.9,x+w,yy+.9);return w};
+  const check=(x,yy,on)=>{doc.setDrawColor(150);doc.setLineWidth(.35);doc.roundedRect(x,yy,5,5,1,1,"S");
+    if(doc.AcroFormCheckBox){try{const cb=new doc.AcroFormCheckBox();cb.fieldName="vink"+(++cbn);cb.Rect=[x+.3,yy+.3,4.4,4.4];cb.value=on?"On":"Off";cb.appearanceState=on?"On":"Off";cb.color="#1a1a1a";doc.addField(cb);return}catch(e){}}
+    if(on){doc.setDrawColor(...INK);doc.setLineWidth(.6);doc.line(x+1.1,yy+2.6,x+2.2,yy+3.8);doc.line(x+2.2,yy+3.8,x+4,yy+1.2)}};
+  const section=(title,sub)=>{need(30);font(18,"bold");doc.text(t(title),L,y+6);if(sub){font(9,"normal",MUTE);const s=doc.splitTextToSize(t(sub),CW);doc.text(s,L,y+12);y+=12+s.length*4}else y+=11;doc.setDrawColor(...INK);doc.setLineWidth(.6);doc.line(L,y,R,y);y+=7};
+  const group=(name,right)=>{need(30);font(12,"bold");doc.text(t(name),L,y+4);font(9.5,"bold",MUTE);doc.text(t(right),R,y+4,{align:"right"});y+=7;doc.setDrawColor(...LINE);doc.setLineWidth(.3);doc.line(L,y,R,y);y+=1};
+  const shopLabel=s=>s.length>22?s.slice(0,20)+"…":s;
+  // row with photo + tick box
+  const row=(i,o)=>{const h=21;need(h);const top=y+3;
+    check(L,top+4.5,i.o);
+    const ix=L+9,im=imgs&&imgs[i.id];doc.setFillColor(...SOFT);doc.setDrawColor(...LINE);doc.setLineWidth(.25);doc.roundedRect(ix,top,15,15,2,2,"FD");
+    if(im){try{doc.addImage(im,"JPEG",ix+1,top+1,13,13)}catch(e){}}else{font(11,"bold",MUTE);doc.text(t(i.n).charAt(0).toUpperCase(),ix+7.5,top+9.5,{align:"center"})}
+    const tx=ix+19,tw=R-tx-30;font(10,"bold");const nl=two(i.n,tw);doc.text(nl,tx,top+3.6);let yy=top+3.6+nl.length*4.3;
+    font(8.5,"normal",MUTE);const meta=[o.who?"voor "+i.who:null,i.stockTxt||null].filter(Boolean).join("  •  ");if(meta){doc.text(t(meta),tx,yy);yy+=4.2}
+    if(i.u){link(t(i.lt||("Open bij "+i.shop)),tx,yy,i.u);doc.link(ix,top,15,15,{url:i.u})}
+    font(11,"bold",i.price==null?ACC:INK);doc.text(t(eur(i.price)),R,top+4,{align:"right"});
+    y+=h;doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(L+9,y,R,y)};
+  // compact text row
+  const crow=(i,o)=>{need(8);const yy=y+5;font(9.5,"normal",i.out?MUTE:INK);const nw=CW-(o.shop?78:52);doc.text(one(i.n,nw),L+(o.dot?4:0),yy);
+    if(o.dot){doc.setFillColor(...(i.out?LINE:INK));doc.circle(L+1.1,yy-1.2,.8,"F")}
+    if(o.shop){font(8.5,"normal",MUTE);doc.text(t(shopLabel(i.shop)+(i.out?" • uitverkocht":"")),L+nw+6,yy)}
+    font(9.5,"bold",i.price==null?MUTE:INK);doc.text(t(eur(i.price)),R-14,yy,{align:"right"});
+    if(i.u)link("open",R-10,yy,i.u,MUTE);
+    y+=7;doc.setDrawColor(240,239,236);doc.setLineWidth(.2);doc.line(L,y,R,y)};
+
+  // ---- page 1: cover
+  const P=M.pickup||[],nOn=M.shops.reduce((a,s)=>a+s.items.length,0),nPh=P.reduce((a,s)=>a+s.items.length,0);
+  const MX=M.max||70;y=20;font(8.5,"bold",ACC);doc.text("KERST "+M.year,L,y);
+  font(28,"bold");doc.text("Kerstcadeaus",L,y+12);
+  const HD=M.hidden||{on:0,onO:0,ph:0,phO:0},hasH=!!(M.without&&M.without.length);
+  font(10,"normal",MUTE);doc.text(t("Gemaakt op "+M.date+(hasH?"  •  verborgen: "+M.without.join(", "):"")+"  •  vink af in je pdf-lezer"),L,y+19);
+  y+=27;const bw=(CW-9)/4,oOn=M.shops.reduce((a,s)=>a+s.items.filter(i=>i.o).length,0),oPh=P.reduce((a,s)=>a+s.items.filter(i=>i.o).length,0),hN=HD.on+HD.ph,tl=M.maxTotal?"totaal van "+eur(M.maxTotal):"totaal",stats=hasH?[[eur(M.total),tl],[String(M.count),"cadeaus gekozen"],[String(oOn+oPh+HD.onO+HD.phO),"besteld of gehaald"],[String(hN),"verborgen cadeau"+(hN===1?"":"s")]]:[[eur(M.total),tl],[String(M.count),"cadeaus gekozen"],[String(nOn),"online, "+oOn+" al besteld"],[String(nPh),"in de winkel, "+oPh+" gehaald"]];
+  stats.forEach(([v,l],k)=>{const x=L+k*(bw+3);doc.setFillColor(...SOFT);doc.roundedRect(x,y,bw,19,2.5,2.5,"F");font(15,"bold");doc.text(t(v),x+4,y+9);font(8,"normal",MUTE);doc.text(t(l),x+4,y+15)});
+  y+=27;font(12,"bold");doc.text("Per persoon",L,y);y+=4;
+  for(const p of M.people){need(11);const yy=y+5;font(10,"bold");doc.text(t(p.name),L,yy);const pc=p.hidden?p.count:p.items.length;font(8.5,"normal",MUTE);doc.text(t(pc+" cadeau"+(pc===1?"":"s")),L+28,yy);
+    if(p.hidden){font(8.5,"normal",MUTE);doc.text("verborgen",L+52,yy);y+=9;doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(L,y,R,y);continue}
+    const bx=L+52,bl=CW-52-34;doc.setFillColor(236,234,230);doc.roundedRect(bx,yy-2.6,bl,2.6,1.3,1.3,"F");if(p.spent>0){doc.setFillColor(...(p.spent>MX?ACC:INK));doc.roundedRect(bx,yy-2.6,Math.max(2.6,bl*Math.min(1,p.spent/MX)),2.6,1.3,1.3,"F")}
+    font(10,"bold",p.spent>MX?ACC:INK);doc.text(t(eur(p.spent)),R-14,yy,{align:"right"});font(8.5,"normal",MUTE);doc.text("/ "+String(MX).replace(".",","),R,yy,{align:"right"});
+    y+=9;doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(L,y,R,y)}
+  y+=12;
+
+  // ---- online
+  if(M.shops.length){section("Online bestellen","Vink af wat je hebt besteld. Klik op een foto of op de link om het product te openen.");
+    for(const s of M.shops){group(s.name,s.items.length+" ×  •  "+eur(s.total));for(const i of s.items)row(i,{who:true});y+=8}}
+  else if(!M.count||!P.length){font(12,"normal",MUTE);doc.text(M.count?"Alle gekozen cadeaus zijn verborgen.":"Nog niets gekozen.",L,y);y+=10}
+  // ---- in de winkel
+  if(P.length){if(y>140)newPage();else y+=6;section("In de winkel halen","Neem deze lijst mee. De voorraad verschilt per winkel; vink af wat je hebt gehaald.");
+    for(const s of P){group(s.name,s.items.length+" ×  •  "+eur(s.total));for(const i of s.items)row(i,{who:true});y+=8}}
+  // ---- per persoon
+  if(M.people.some(p=>p.items.length)){newPage();section("Per persoon","Wat iedereen krijgt, met het budget van "+eur(MX)+".");
+    for(const p of M.people){if(p.hidden||!p.items.length)continue;group(p.name,eur(p.spent)+" / "+eur(MX));for(const i of p.items)crow(i,{shop:true});y+=7}}
+  // ---- niet gekozen
+  if(M.rest&&M.rest.some(p=>p.items.length)){newPage();section("Niet gekozen","Alle andere wensen van de verlanglijstjes, als naslag.");
+    for(const p of M.rest){if(!p.items.length)continue;group(p.name,p.items.length+" niet gekozen");for(const i of p.items)crow(i,{shop:true});y+=7}}
+  // ---- footer
+  const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(L,287,R,287);font(7.5,"normal",MUTE);doc.text("Kerstcadeau kiezer  •  Kerst "+M.year,L,291.5);doc.text(k+" / "+n,R,291.5,{align:"right"})}
+  return doc;
+}
+</script>
+<script>
+{
+const YEAR=(d=>d.getMonth()===11&&d.getDate()>26?d.getFullYear()+1:d.getFullYear())(new Date());
+let MAX=70,TOTAL=0,PEOPLE=[];
+const SHOPS={bol:["bol","https://www.bol.com/nl/nl/s/?searchtext="],amazon:["Amazon.nl","https://www.amazon.nl/s?k="],action:["Action","https://www.action.com/nl-nl/search/?q="],coolblue:["Coolblue","https://www.coolblue.nl/zoeken?query="],fnac:["Fnac.be","https://www.fnac.be/SearchResult/ResultList.aspx?Search="],wehkamp:["Wehkamp","https://www.wehkamp.nl/zoeken/?term="],temu:["Temu",null],ali:["AliExpress",null],"123inkt":["123inkt",null],ocoopa:["Ocoopa",null],mediamarkt:["MediaMarkt",null],other:["Overig",null]};
+const HOSTS=[["bol.com","bol"],["amazon.","amazon"],["action.com","action"],["coolblue.","coolblue"],["fnac.","fnac"],["wehkamp.","wehkamp"],["temu.com","temu"],["aliexpress.","ali"],["123inkt.","123inkt"]];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>n==null||isNaN(n)?"—":"€"+n.toFixed(2).replace(".",",");
+const num=s=>{const n=parseFloat(String(s).replace(/[^\d,.-]/g,"").replace(",","."));return isNaN(n)?null:n};
+const today=()=>{const d=new Date();return d.getDate()+"-"+(d.getMonth()+1)};
+const who=k=>(PEOPLE.find(p=>p[0]===k)||[k,k])[1];
+
+let S={},cur="",editing=null,pdfEx=[],lock=false;
+try{const raw=localStorage.getItem("kck-items");if(raw)S=JSON.parse(raw)||{};const c=JSON.parse(localStorage.getItem("kck-config")||"{}");if(c.budget>0)MAX=c.budget;if(c.total>0)TOTAL=c.total;if(Array.isArray(c.people))PEOPLE=c.people;cur=localStorage.getItem("kck-who")||"";pdfEx=JSON.parse(localStorage.getItem("kck-pdfex")||"[]");lock=localStorage.getItem("kck-lock")==="1"}catch(e){}
+if(!PEOPLE.some(p=>p[0]===cur))cur=PEOPLE.length?PEOPLE[0][0]:"";
+function saveConfig(){try{localStorage.setItem("kck-config",JSON.stringify({budget:MAX,total:TOTAL,people:PEOPLE}))}catch(e){}}
+const eur0=n=>"€"+(Math.round(n*100)%100?n.toFixed(2).replace(".",","):String(Math.round(n)));
+
+function linkFor(sh,q){if(!q)return "";if(/^https:\/\//.test(q))return q;const t=SHOPS[sh]&&SHOPS[sh][1];return t?t+encodeURIComponent(q):""}
+function shopName(sh){return(SHOPS[sh]||SHOPS.other)[0]}
+function items(){
+  const out=[];
+  for(const id in S){const st=S[id];if(st&&st.c&&!st.del)out.push({id,w:st.w,n:st.n,sh:st.sh||"other",u:st.u,price:st.p,src:"zelf ingevuld",est:false,stock:st.k||"?",kt:st.kt,note:st.f?"Zelf in de winkel halen":"",phys:!!st.f,store:st.f?(st.st||shopName(st.sh||"other")):shopName(st.sh||"other"),s:!!st.s,o:!!st.o,custom:true,img:null})}
+  return out;
+}
+function spent(w,list){return list.filter(i=>i.w===w&&i.s).reduce((a,i)=>a+(i.price||0),0)}
+function persist(){try{localStorage.setItem("kck-items",JSON.stringify(S))}catch(e){}}
+function save(id,patch){
+  S[id]=Object.assign({},S[id],patch);persist();render();
+}
+function flushPending(){persist()}
+
+const STK={ok:["Op voorraad","st-ok"],low:["Beperkt","st-low"],out:["Niet op voorraad","st-out"],"?":["Voorraad onbekend",""]};
+function stockTxt(i){const m=i.stock==="?"&&i.sh==="amazon"?["Check zelf",""]:(STK[i.stock]||STK["?"]);return`<span class="${m[1]}">${m[0]}${i.kt?`<span class="kt"> · ${esc(i.kt)}</span>`:""}</span>`}
+function thumb(i){return`<div class="ph">${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:`<span class="ltr">${esc(i.n.charAt(0))}</span>`}</div>`}
+const ELDERS=q=>"https://www.google.com/search?tbm=shop&q="+encodeURIComponent(q);
+
+function render(){
+  $("#subline").textContent=`Kerst ${YEAR} · maximaal ${eur0(MAX)} per persoon. Voeg per persoon cadeaus toe met een link en prijs, kies binnen het budget en houd bij wat je bestelt of in de winkel haalt.`;
+  document.title="Kerstcadeau kiezer "+YEAR;
+  const noP=!PEOPLE.length;$("#people").hidden=noP;document.querySelector(".panel").hidden=noP;$("#list").hidden=noP;$("#addf").hidden=noP;$("#setup").hidden=!noP;
+  const L=items().filter(i=>PEOPLE.some(p=>p[0]===i.w)),sel=L.filter(i=>i.s),tot=sel.reduce((a,i)=>a+(i.price||0),0),done=PEOPLE.filter(([k])=>spent(k,L)>0).length;
+  $("#sum").innerHTML=`<span${TOTAL&&tot>TOTAL?' class="st-out"':""}><b>${eur(tot)}</b> ${TOTAL?`van ${eur0(TOTAL)} totaal`:"totaal gekozen"}${TOTAL&&tot>TOTAL?`, ${eur(tot-TOTAL)} te veel`:""}</span>`+`<span><b>${done}/${PEOPLE.length}</b> personen geregeld</span><span><b>${sel.filter(i=>i.o).length}/${sel.length}</b> besteld</span>`;
+  $("#people").innerHTML=PEOPLE.map(([k,nm])=>{const sp=spent(k,L);return`<button class="pp" data-who="${k}" aria-pressed="${k===cur}">${nm}<small>${eur(sp)} van ${eur0(MAX)}</small><div class="mini"><i class="${sp>MAX?"over":""}" style="width:${Math.min(100,sp/MAX*100)}%"></i></div></button>`}).join("");
+  const sp=spent(cur,L),left=MAX-sp,all=L.filter(i=>i.w===cur),mine=lock?all.filter(i=>i.s):all;
+  document.body.classList.toggle("locked",lock);const lb=$("#lock");lb.setAttribute("aria-pressed",lock);lb.textContent=lock?"Ontgrendel":"Vergrendel keuze";$("#auto").disabled=lock;$("#clear").disabled=lock;
+  const unknown=mine.filter(i=>i.s&&i.price==null).length,ests=0;
+  $("#budget-h").innerHTML=`<h2>${esc(who(cur))}</h2>`;
+  $("#budget-n").innerHTML=`${eur(sp)} <small>/ ${eur0(MAX)}</small>`;
+  const b=$("#budget-bar");b.style.width=Math.min(100,sp/MAX*100)+"%";b.className=sp>MAX?"over":"";
+  $("#budget-hint").innerHTML=(sp>MAX?`<span class="note">${eur(-left)} boven budget</span>`:`Nog ${eur(left)} over`)+(unknown?` · ${unknown} gekozen zonder prijs, vul die in`:"")+(ests?` · ${ests} prijs${ests>1?"zen":""} geschat`:"")+(lock?` · vergrendeld, je ziet alleen de gekozen cadeaus`:` · ${all.length} op de lijst`);
+  const listEl=$("#list"),key=cur+"|"+(lock?"L":"")+"|"+mine.map(i=>i.id).join(",");
+  if(mine.length&&listEl.dataset.key===key){for(const i of mine){const el=listEl.querySelector(`[data-id="${CSS.escape(i.id)}"]`);if(!el)continue;const fits=i.s||i.price==null||i.price<=left;el.className="it "+cardCls(i,fits);const body=el.querySelector(".body"),h=cardBody(i,fits);if(body.dataset.h!==h){body.innerHTML=h;body.dataset.h=h}}}
+  else{listEl.innerHTML=mine.length?mine.map(i=>card(i,left)).join(""):(lock?`<div class="empty">Voor ${esc(who(cur))} is nog niets gekozen. Klik op Ontgrendel om te kiezen.</div>`:`<div class="empty">${esc(who(cur))} heeft nog niets op de lijst. Voeg hieronder een cadeau toe met een link en een prijs.</div>`);listEl.dataset.key=key;listEl.querySelectorAll(".body").forEach(b=>b.dataset.h=b.innerHTML)}
+  const aw=$("#a-who"),awk=PEOPLE.map(p=>p.join(":")).join("|");if(aw.dataset.k!==awk){aw.dataset.k=awk;aw.innerHTML=PEOPLE.map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}
+  if(document.activeElement!==aw)aw.value=cur;
+  checkAdd();renderOrders(L);
+  if(editing){const el=document.querySelector(`[data-id="${CSS.escape(editing)}"] .pr-in`);if(el){el.focus();el.select()}}
+}
+function card(i,left){
+  const fits=i.s||i.price==null||i.price<=left;
+  return cardHtml(i,fits)}
+function cardHtml(i,fits){
+  return`<article class="it ${cardCls(i,fits)}" data-id="${esc(i.id)}">
+<div class="ph">${i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:`<span class="ltr">${esc(i.n.charAt(0))}</span>`}</div>
+<div class="body">${cardBody(i,fits)}</div>
+</article>`}
+function cardCls(i,fits){return(i.s?"sel ":"")+(!i.s&&(i.stock==="out"||!fits)?"dim":"")}
+function cardBody(i,fits){
+  const price=editing===i.id?`<input class="pr-in" data-act="price" inputmode="decimal" value="${i.price!=null?i.price.toFixed(2).replace(".",","):""}" aria-label="Prijs van ${esc(i.n)}">`:`<button class="pr${i.price==null?" empty":""}" data-act="edit" title="Prijs aanpassen" aria-label="Prijs ${eur(i.price)}, aanpassen">${i.price!=null?eur(i.price):"Prijs invullen"}</button>`;
+  const alt=i.alt?`<a class="alt" href="${esc(i.alt[1])}" target="_blank" rel="noopener" title="${esc(i.alt[3])}">Ook bij ${esc(shopName(i.alt[0]))} · ${eur(i.alt[2])} ↗</a>`:`<a href="${esc(ELDERS(i.n))}" target="_blank" rel="noopener">Zoek elders ↗</a>`;
+  return`<div class="nm" title="${esc(i.n)}">${esc(i.n)}</div>
+<div class="prow">${price}${!i.s&&!fits&&i.stock!=="out"?`<span class="nofit">past niet meer</span>`:""}</div>
+<div class="meta"><span>${esc(i.store||shopName(i.sh))}</span>${stockTxt(i)}<span class="mks"><button class="mk" data-act="ok" title="Markeer als op voorraad" aria-label="Op voorraad">✓</button><button class="mk" data-act="out" title="Markeer als uitverkocht" aria-label="Uitverkocht">✗</button></span></div>
+<div class="note" title="${esc(i.note)}">${esc(i.note)}</div>
+${lock?`<button class="pick" disabled aria-pressed="true">✓ Gekozen</button>`:`<button class="pick" data-act="sel" aria-pressed="${i.s}">${i.s?"✓ Gekozen":"Kiezen"}</button>`}
+<div class="links">${i.u?`<a href="${esc(i.u)}" target="_blank" rel="noopener">${"Naar "+esc(i.phys?i.store:shopName(i.sh))+" ↗"}</a>`:`<span class="nolink">${i.phys?"In de winkel halen":"Nergens te koop gevonden"}</span>`}${alt}${i.custom?`<button data-act="del">Verwijder</button>`:""}</div>`}
+
+function groups(L){const sel=L.filter(i=>i.s),g={},pg={};sel.forEach(i=>{if(i.phys)(pg[i.store]=pg[i.store]||[]).push(i);else(g[i.sh]=g[i.sh]||[]).push(i)});const by=o=>(a,b)=>o[b].length-o[a].length;return{sel,order:Object.keys(g).sort(by(g)),g,porder:Object.keys(pg).sort(by(pg)),pg}}
+function orderRow(i,pick){return`<div class="row ${i.o?"done":""}" data-id="${esc(i.id)}"><input type="checkbox" class="chk" data-act="ord" ${i.o?"checked":""} aria-label="${pick?"Gehaald":"Besteld"}: ${esc(i.n)}">${thumb(i)}<div><div class="nm">${esc(i.n)}</div><div class="who">voor ${esc(who(i.w))} · ${stockTxt(i)}</div>${i.alt?`<div class="links"><a class="alt" href="${esc(i.alt[1])}" target="_blank" rel="noopener">Ook bij ${esc(shopName(i.alt[0]))} · ${eur(i.alt[2])} ↗</a></div>`:""}</div><div class="end"><b>${i.price!=null?eur(i.price):"prijs?"}</b>${i.u?`<a class="btn ${pick?"":"pri"}" href="${esc(i.u)}" target="_blank" rel="noopener">${pick?"Bekijk":"Bestel"} ↗</a>`:""}</div></div>`}
+function shopSec(name,its,pick){const st=its.reduce((a,i)=>a+(i.price||0),0);return`<section class="shop"><div class="shop-h"><h3>${esc(name)}</h3><span>${its.length} × · ${eur(st)}</span></div>${its.map(i=>orderRow(i,pick)).join("")}</section>`}
+function renderOrders(L){
+  const{sel,order,g,porder,pg}=groups(L),tot=sel.reduce((a,i)=>a+(i.price||0),0),todo=sel.filter(i=>!i.o).length;
+  $("#tot").innerHTML=`<div class="figs"><div><b>${eur(tot)}</b>${sel.length} cadeaus</div><div><b>${order.length}</b>webshops</div><div><b>${porder.reduce((a,k)=>a+pg[k].length,0)}</b>in de winkel halen</div><div><b>${todo}</b>nog te doen</div></div><div class="acts2"><button class="btn" id="copy">Kopieer lijst</button><button class="btn pri" data-pdf>Download PDF</button></div>`;
+  const shopsEl=$("#shops"),okey=order.map(sh=>sh+":"+g[sh].map(i=>i.id+(i.price||0)).join(",")).join("|")+"#"+porder.map(k=>k+":"+pg[k].map(i=>i.id+(i.price||0)).join(",")).join("|");
+  if(sel.length&&shopsEl.dataset.key===okey){for(const i of sel){const r=shopsEl.querySelector(`.row[data-id="${CSS.escape(i.id)}"]`);if(!r)continue;r.classList.toggle("done",i.o);r.querySelector(".chk").checked=i.o}return}
+  shopsEl.dataset.key=sel.length?okey:"";
+  if(!sel.length){shopsEl.innerHTML=`<div class="empty">Nog niets gekozen. Kies eerst cadeaus in het tabblad Kiezen.</div>`;return}
+  const on=order.length?`<h2 class="sec">Online bestellen</h2>${order.map(sh=>shopSec(shopName(sh),g[sh],false)).join("")}`:"";
+  const ph=porder.length?`<h2 class="sec">In de winkel halen</h2><p class="sec-p">Neem deze lijst mee. De voorraad verschilt per winkel; vink af wat je hebt gehaald.</p>${porder.map(k=>shopSec(k,pg[k],true)).join("")}`:"";
+  shopsEl.innerHTML=on+ph;
+}
+function copyText(){const{order,g,porder,pg}=groups(items());const f=i=>`${i.o?"[x]":"[ ]"} ${i.n} – ${who(i.w)} – ${eur(i.price)}${i.u?"\n    "+i.u:""}`;return order.map(sh=>shopName(sh).toUpperCase()+"\n"+g[sh].map(f).join("\n")).concat(porder.map(k=>(k+" (in de winkel halen)").toUpperCase()+"\n"+pg[k].map(f).join("\n"))).join("\n\n")}
+
+// PDF
+function openPdf(){const L=items();$("#plist").innerHTML=PEOPLE.map(([k,nm])=>{const n=L.filter(i=>i.w===k&&i.s).length;return`<label><input type="checkbox" class="chk" value="${k}" ${pdfEx.includes(k)?"":"checked"}><span>${nm}</span><small>${n} gekozen · ${eur(spent(k,L))}</small></label>`}).join("");let ro=true;try{ro=localStorage.getItem("kck-pdfrest")!=="0"}catch(e){}$("#pdfrest").checked=ro;$("#pdfov").hidden=false;$("#pdfgo").focus()}
+function closePdf(){$("#pdfov").hidden=true}
+function imgData(src){return new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas"),s=160;c.width=c.height=s;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,s,s);const r=Math.min(s/im.width,s/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(s-w)/2,(s-h)/2,w,h);res(c.toDataURL("image/jpeg",.8))}catch(e){res(null)}};im.onerror=()=>res(null);im.src=src})}
+async function makePdf(btn){
+  const msg=$("#pdfmsg");
+  pdfEx=[...document.querySelectorAll("#plist input")].filter(c=>!c.checked).map(c=>c.value);
+  const withRest=$("#pdfrest").checked;try{localStorage.setItem("kck-pdfex",JSON.stringify(pdfEx));localStorage.setItem("kck-pdfrest",withRest?"1":"0")}catch(e){}
+  
+  if(!window.jspdf){msg.textContent="De PDF-bibliotheek is niet geladen; probeer het zo opnieuw.";return}
+  btn.disabled=true;msg.textContent="PDF maken…";
+  try{
+    const ALL=items().filter(i=>PEOPLE.some(p=>p[0]===i.w)),L=ALL.filter(i=>!pdfEx.includes(i.w)),{sel,order,g,porder,pg}=groups(L),imgs={},hs=ALL.filter(i=>i.s&&pdfEx.includes(i.w)),hOn=hs.filter(i=>!i.phys),hPh=hs.filter(i=>i.phys);
+    for(const i of sel)if(i.img)imgs[i.id]=await imgData(i.img);
+    const d=new Date(),M={year:YEAR,max:MAX,maxTotal:TOTAL,date:d.toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"}),count:sel.length+hs.length,total:sel.concat(hs).reduce((a,i)=>a+(i.price||0),0),
+      without:PEOPLE.filter(p=>pdfEx.includes(p[0])).map(p=>p[1]),
+      hidden:{on:hOn.length,onO:hOn.filter(i=>i.o).length,ph:hPh.length,phO:hPh.filter(i=>i.o).length},
+      shops:order.map(sh=>({name:shopName(sh),total:g[sh].reduce((a,i)=>a+(i.price||0),0),items:g[sh].map(i=>({id:i.id,n:i.n,who:who(i.w),price:i.price,o:i.o,u:i.u,shop:shopName(i.sh),stockTxt:stockTxt(i).replace(/<[^>]+>/g,"").replace(/\s*·\s*/g," • ").trim()}))})),
+      pickup:porder.map(k=>({name:k,total:pg[k].reduce((a,i)=>a+(i.price||0),0),items:pg[k].map(i=>({id:i.id,n:i.n,who:who(i.w),price:i.price,o:i.o,u:i.u,lt:"Bekijk het product op "+k,shop:k,stockTxt:""}))})),
+      people:PEOPLE.map(([k,nm])=>pdfEx.includes(k)?{name:nm,hidden:true,count:hs.filter(i=>i.w===k).length,items:[]}:({name:nm,spent:spent(k,L),items:sel.filter(i=>i.w===k).map(i=>({id:i.id,n:i.n,price:i.price,o:i.o,u:i.u,shop:i.phys?i.store:shopName(i.sh)}))})),
+      rest:withRest?PEOPLE.filter(p=>!pdfEx.includes(p[0])).map(([k,nm])=>({name:nm,items:L.filter(i=>i.w===k&&!i.s).map(i=>({n:i.n,price:i.price,u:i.u,shop:i.phys?i.store:shopName(i.sh),out:i.stock==="out"}))})):null};
+    const doc=buildPdf(window.jspdf.jsPDF,M,imgs),blob=doc.output("blob"),fn="kerstcadeaus-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".pdf";
+    download(blob,fn);msg.textContent="PDF opgeslagen: "+fn;closePdf();
+  }catch(e){msg.textContent="De PDF is niet opgeslagen"+(e&&e.message?": "+e.message:"")+"."}
+  finally{btn.disabled=false}
+}
+
+// events
+document.addEventListener("click",e=>{
+  const pp=e.target.closest(".pp");if(pp){cur=pp.dataset.who;editing=null;try{localStorage.setItem("kck-who",cur)}catch(_){}render();return}
+  if(e.target.closest("[data-pdf]")){openPdf();return}
+  if(e.target.id==="pdfcancel"||e.target.id==="pdfov"){closePdf();return}
+  if(e.target.id==="pdfgo"){makePdf(e.target);return}
+  const t=e.target.closest("[data-act]"),box=e.target.closest("[data-id]");
+  if(!t&&box&&!e.target.closest("a,button,input,select,label")){const id=box.dataset.id;if(box.classList.contains("it")){if(!lock)save(id,{s:!(S[id]&&S[id].s)});return}if(box.classList.contains("row")){save(id,{o:!(S[id]&&S[id].o)});return}}
+  if(t&&box){const id=box.dataset.id,a=t.dataset.act;
+    if(a==="sel"&&!lock)save(id,{s:!(S[id]&&S[id].s)});
+    if(a==="ord")save(id,{o:t.checked});
+    if(a==="ok"||a==="out")save(id,{k:a,kt:today()});
+    if(a==="del")save(id,{del:1,s:false});
+    if(a==="edit"){editing=id;render()}
+  }
+  if(e.target.id==="lock"){lock=!lock;editing=null;try{localStorage.setItem("kck-lock",lock?"1":"0")}catch(_){}render();return}
+  if(e.target.id==="copy"){navigator.clipboard.writeText(copyText()).then(()=>e.target.textContent="Gekopieerd ✓",()=>e.target.textContent="Kopiëren lukte niet")}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#pdfov").hidden)closePdf();else if(editing){editing=null;render()}}if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("pr-in"))e.target.blur()});
+document.addEventListener("focusout",e=>{if(e.target.classList&&e.target.classList.contains("pr-in")){const id=e.target.closest("[data-id]").dataset.id;editing=null;save(id,{p:num(e.target.value)})}});
+$("#auto").onclick=()=>{const L=items().filter(i=>i.w===cur);let sp=L.filter(i=>i.s).reduce((a,i)=>a+(i.price||0),0),all=TOTAL?items().filter(i=>i.s&&PEOPLE.some(p=>p[0]===i.w)).reduce((a,i)=>a+(i.price||0),0):0;
+  for(const i of L){if(i.s||i.stock==="out"||i.price==null)continue;if(sp+i.price<=MAX&&(!TOTAL||all+i.price<=TOTAL)){sp+=i.price;all+=i.price;S[i.id]=Object.assign({},S[i.id],{s:true})}}
+  flushPending();render()};
+$("#clear").onclick=()=>{items().filter(i=>i.w===cur&&i.s).forEach(i=>{S[i.id]=Object.assign({},S[i.id],{s:false});0});flushPending();render()};
+
+// toevoegen + checker
+function detect(u){try{const h=new URL(u).hostname;const m=HOSTS.find(([k])=>h.includes(k));return m?m[1]:"other"}catch(e){return null}}
+function nameFromUrl(u){try{const p=new URL(u).pathname.split("/").filter(Boolean);const slug=p.find(s=>s.includes("-")&&s.length>12&&!/^\d+$/.test(s));return slug?decodeURIComponent(slug).replace(/-/g," ").replace(/\s+/g," ").trim().replace(/^./,c=>c.toUpperCase()).slice(0,80):""}catch(e){return""}}
+const isPh=()=>{const r=document.querySelector('input[name="how"]:checked');return!!r&&r.value==="ph"};
+function checkAdd(){
+  const ph=isPh();$(".st-f").hidden=!ph;$("#a-url-l").textContent=ph?"Link naar het product (mag leeg)":"Link naar het product";
+  const u=$("#a-url").value.trim(),pr=num($("#a-price").value),w=$("#a-who").value||cur,out=[];
+  if(u){if(!/^https:\/\//.test(u))out.push(`<span class="st-out">Link moet met https:// beginnen</span>`);else{const sh=detect(u);out.push(sh&&sh!=="other"?`<span class="st-ok">✓ ${esc(shopName(sh))} herkend</span>`:`<span class="st-low">Winkel niet herkend, komt onder “Overig”</span>`)}}
+  if($("#a-price").value){if(pr==null||pr<=0)out.push(`<span class="st-out">Prijs klopt niet</span>`);else{const tl=TOTAL?TOTAL-items().filter(i=>i.s&&PEOPLE.some(p=>p[0]===i.w)).reduce((a,i)=>a+(i.price||0),0):Infinity,left=MAX-spent(w,items());if(pr>tl&&pr<=left)out.push(`<span class="st-out">${eur(pr-tl)} boven het maximale totaal</span>`);else out.push(pr<=left?`<span class="st-ok">✓ past, daarna nog ${eur(left-pr)} over</span>`:`<span class="st-out">${eur(pr-left)} boven het budget van ${esc(who(w))}</span>`)}}
+  $("#a-check").innerHTML=out.join(" · ");
+}
+$("#a-url").addEventListener("input",()=>{const n=$("#a-name");if(!n.dataset.touched)n.value=nameFromUrl($("#a-url").value.trim());checkAdd()});
+$("#a-name").addEventListener("input",e=>{e.target.dataset.touched=e.target.value?"1":""});
+$("#a-price").addEventListener("input",checkAdd);document.querySelectorAll('input[name="how"]').forEach(r=>r.addEventListener("change",checkAdd));$("#a-who").addEventListener("change",checkAdd);
+$("#addf").addEventListener("submit",e=>{e.preventDefault();
+  const u=$("#a-url").value.trim(),n=$("#a-name").value.trim()||nameFromUrl(u),pr=num($("#a-price").value),w=$("#a-who").value;
+  const ph=isPh(),sh=u?detect(u)||"other":"other",store=($("#a-store").value.trim()||(sh!=="other"?shopName(sh):"")).slice(0,40);
+  if(ph){if(!n||!store||(u&&!/^https:\/\//.test(u))){$("#a-check").innerHTML=`<span class="st-out">Vul een naam en de winkel in${u&&!/^https:\/\//.test(u)?", en een link die met https:// begint":""}</span>`;return}}
+  else if(!/^https:\/\//.test(u)||!n){$("#a-check").innerHTML=`<span class="st-out">Vul een https-link en een naam in</span>`;return}
+  const id="c"+Date.now().toString(36);cur=w;
+  save(id,Object.assign({c:1,n:n.slice(0,120),u,w,sh,p:pr,s:pr!=null&&pr<=MAX-spent(w,items())},ph?{f:1,st:store}:{}));
+  e.target.reset();$("#a-name").dataset.touched="";checkAdd();$("#a-store").value="";
+});
+
+// tabs
+function route(){const v=location.hash==="#bestellen"?"bestellen":"kiezen";$("#v-kiezen").hidden=v!=="kiezen";$("#v-bestellen").hidden=v!=="bestellen";["kiezen","bestellen"].forEach(k=>$("#t-"+k).removeAttribute("aria-current"));$("#t-"+v).setAttribute("aria-current","page")}
+addEventListener("hashchange",route);route();render();
+
+// downloaden
+function download(blob,fn){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+// instellingen
+function slug(n){let b=n.toLowerCase().normalize("NFD").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"")||"p",k=b,i=2;while(PEOPLE.some(p=>p[0]===k))k=b+"-"+i++;return k}
+function renderSettings(){const L=items();$("#s-budget").value=String(MAX).replace(".",",");$("#s-total").value=TOTAL?String(TOTAL).replace(".",","):"";
+  $("#s-people").innerHTML=PEOPLE.length?PEOPLE.map(([k,nm])=>{const n=L.filter(i=>i.w===k).length;return`<div class="prow2" data-p="${esc(k)}"><input value="${esc(nm)}" aria-label="Naam" data-ren><small>${n} cadeau${n===1?"":"s"}</small><button type="button" data-delp aria-label="Verwijder ${esc(nm)}">Verwijder</button></div>`}).join(""):`<p>Nog niemand toegevoegd.</p>`}
+function openSettings(){renderSettings();$("#s-msg").textContent="";$("#setov").hidden=false;(PEOPLE.length?$("#s-budget"):$("#s-name")).focus()}
+function closeSettings(){$("#setov").hidden=true;render()}
+document.addEventListener("click",e=>{
+  if(e.target.closest("#settings-open,[data-settings]")){openSettings();return}
+  if(e.target.id==="setclose"||e.target.id==="setov"){closeSettings();return}
+  const d=e.target.closest("[data-delp]");if(d){const k=d.closest("[data-p]").dataset.p,nm=who(k),n=items().filter(i=>i.w===k).length;
+    if(n&&!confirm(`${nm} en ${n} cadeau${n===1?"":"s"} verwijderen?`))return;
+    PEOPLE=PEOPLE.filter(p=>p[0]!==k);for(const id in S)if(S[id]&&S[id].w===k)delete S[id];persist();saveConfig();if(cur===k)cur=PEOPLE.length?PEOPLE[0][0]:"";renderSettings();render()}
+  if(e.target.id==="s-export"){const data={app:"kerstcadeau-kiezer",version:1,exported:new Date().toISOString(),config:{budget:MAX,total:TOTAL,people:PEOPLE},items:S};download(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"kerstcadeau-kiezer-backup.json");$("#s-msg").textContent="Back-up gedownload."}
+});
+$("#s-total").addEventListener("change",e=>{const raw=e.target.value.trim(),v=num(raw);if(!raw){TOTAL=0;saveConfig();render();$("#s-msg").textContent="Geen maximaal totaalbedrag.";return}if(v&&v>0){TOTAL=Math.round(v*100)/100;saveConfig();render();$("#s-msg").textContent="Maximaal totaal is nu "+eur0(TOTAL)+"."}else{e.target.value=TOTAL?String(TOTAL).replace(".",","):"";$("#s-msg").textContent="Vul een bedrag boven nul in, of laat het leeg."}});
+$("#s-budget").addEventListener("change",e=>{const v=num(e.target.value);if(v&&v>0){MAX=Math.round(v*100)/100;saveConfig();render();$("#s-msg").textContent="Budget is nu "+eur0(MAX)+" per persoon."}else{e.target.value=String(MAX).replace(".",",");$("#s-msg").textContent="Vul een bedrag boven nul in."}});
+$("#s-people").addEventListener("change",e=>{if(!e.target.matches("[data-ren]"))return;const k=e.target.closest("[data-p]").dataset.p,v=e.target.value.trim();if(!v){e.target.value=who(k);return}PEOPLE=PEOPLE.map(p=>p[0]===k?[k,v.slice(0,40)]:p);saveConfig();render()});
+$("#s-addp").addEventListener("submit",e=>{e.preventDefault();const v=$("#s-name").value.trim();if(!v)return;const k=slug(v);PEOPLE.push([k,v.slice(0,40)]);if(!cur)cur=k;saveConfig();$("#s-name").value="";renderSettings();render();$("#s-name").focus()});
+$("#s-import").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||d.app!=="kerstcadeau-kiezer"||!d.config||!d.items)throw 0;
+  if(!confirm("Je huidige keuzes in deze browser worden vervangen door de back-up. Doorgaan?"))return;
+  MAX=d.config.budget>0?d.config.budget:70;TOTAL=d.config.total>0?d.config.total:0;PEOPLE=Array.isArray(d.config.people)?d.config.people:[];S=d.items||{};cur=PEOPLE.length?PEOPLE[0][0]:"";persist();saveConfig();renderSettings();render();$("#s-msg").textContent="Back-up teruggezet."}
+  catch(_){$("#s-msg").textContent="Dit bestand is geen back-up van de Kerstcadeau kiezer."}finally{e.target.value=""}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#setov").hidden)closeSettings()});
+$("#sync").textContent="Je keuzes worden alleen in deze browser bewaard. Maak via Instellingen een back-up om ze naar een ander apparaat over te zetten.";
+if(!PEOPLE.length)openSettings();
+}
+</script>
+</body>
+</html>
